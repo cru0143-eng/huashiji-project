@@ -1,0 +1,10 @@
+{
+  "1": {
+    "nutrient": 10,
+    "checkin_days": 1
+  },
+  "test_user": {
+    "nutrient": 60,
+    "checkin_days": 6
+  }
+}

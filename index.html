@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>花卉识别养成系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: #f9f9f9;
+            padding: 40px 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .box {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 24px;
+            font-size: 24px;
+            color: #333;
+        }
+        .upload-area {
+            border: 2px dashed #ccc;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+        .upload-area:hover {
+            border-color: #42b983;
+        }
+        #fileInput {
+            display: none;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #42b983;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background: #ccc;
+        }
+        .result {
+            margin-top: 24px;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+        .success {
+            color: #42b983;
+        }
+        .error {
+            color: #f56c6c;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>🌼 花卉识别 & 成长系统</h1>
+
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+            <p>点击或拖拽上传花卉图片</p >
+            <p style="color:#999;font-size:13px;margin-top:8px">支持 JPG / PNG</p >
+        </div>
+
+        <input type="file" id="fileInput" accept="image/*">
+        <button onclick="upload()">开始识别</button>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        async function upload() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            if (!file) {
+                alert('请先选择图片');
+                return;
+            }
+
+            const resultBox = document.getElementById('result');
+            resultBox.innerHTML = '识别中...';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch('http://localhost:8000/api/upload_flower/test_user', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    resultBox.innerHTML = `
+                        <div class="success">
+                            <p>✅ 识别成功</p >
+                            <p>花卉名称：${data.flower_name}</p >
+                            <p>可信度：${data.confidence}</p >
+                            <p>当前养料：${data.current_nutrient}</p >
+                            <p>累计打卡：${data.total_checkin_days} 天</p >
+                            <p>🎉 ${data.message}</p >
+                        </div>
+                    `;
+                } else {
+                    resultBox.innerHTML = `<div class="error">❌ 失败：${data.detail}</div>`;
+                }
+            } catch (e) {
+                resultBox.innerHTML = `<div class="error">❌ 无法连接后端，请确认 Python 服务已启动</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
