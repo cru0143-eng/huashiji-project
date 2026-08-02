@@ -129,8 +129,8 @@ async def upload_flower(user_id: str, file: UploadFile = File(...)):
         "message": f"成功识别到【{result['result'][0]['name']}】，获得10养料！"
     })
 
-
+""" 
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=8000)"""
